@@ -61,20 +61,29 @@ macOS / Windows / Linux 通用。
 
 ## 安装
 
-> 插件尚未发布到 npm,使用源码安装:`git clone` 后交给
-> `dsh plugin --profile … add <路径>`(pnpm link)。若你的 `dsh plugin add`
-> 支持 git URL,也可直接传仓库 URL。
+> 插件尚未发布到 npm。两种安装方式效果相同:**方式 A** 从 GitHub 直接下载
+> (推荐),**方式 B** 适合改源码的本地开发。`dsh plugin add` 会把剩余参数
+> 转发给 pnpm,因此支持 pnpm 的 `github:` 简写。
 
 ```bash
-# 方式 A:clone 后按路径安装(推荐)
-git clone https://github.com/jk666T/dsh-ccswitch-lite.git
-dsh plugin --profile web add ./dsh-ccswitch-lite
+# 方式 A:从 GitHub 直接下载安装(= pnpm add github:...)
+dsh plugin --profile web add github:jk666T/dsh-ccswitch-lite
 
 # 桌面窗体也要用搜索选择器?一并装进 desktop profile:
+dsh plugin --profile desktop add github:jk666T/dsh-ccswitch-lite
+```
+
+```bash
+# 方式 B:clone 后按路径安装(本地开发 / 改源码,pnpm link)
+git clone https://github.com/jk666T/dsh-ccswitch-lite.git
+dsh plugin --profile web add ./dsh-ccswitch-lite
 dsh plugin --profile desktop add ./dsh-ccswitch-lite
 ```
 
 安装后**重启对应窗体**(桌面 App 或浏览器打开的 web 窗体)生效。
+
+> 注:方式 A 会在 profile 的 `node_modules` 里下载一份真正的包(非符号链接),
+> 更新插件需重新 `add` 或升级来源;方式 B 直接指向本地目录,改源码即时生效。
 
 依赖 peer:`@deepseek-ai/cordis` ≥ 4.0.0-rc.8、`@deepseek-ai/dsh-llm` ≥ 0.1.0-rc.8
 (通常随 DSH 自带,无需手动装)。
@@ -184,21 +193,35 @@ Providers are named with a `ccs-` prefix:
 
 ## Install
 
-> Not published to npm yet; install from source: `git clone`, then
-> `dsh plugin --profile … add <path>` (pnpm link). If your `dsh plugin add`
-> accepts a git URL, pass the repo URL directly.
+> Not published to npm yet. Two equivalent ways: **Option A** downloads
+> directly from GitHub (recommended); **Option B** is for local dev / editing
+> the source. `dsh plugin add` forwards the rest of the args to pnpm, so
+> pnpm's `github:` shorthand is supported.
 
 ```bash
-# Option A: clone then add by path (recommended)
-git clone https://github.com/jk666T/dsh-ccswitch-lite.git
-dsh plugin --profile web add ./dsh-ccswitch-lite
+# Option A: download and install directly from GitHub (= pnpm add github:...)
+dsh plugin --profile web add github:jk666T/dsh-ccswitch-lite
 
 # Also want the searchable picker in the desktop window?
+dsh plugin --profile desktop add github:jk666T/dsh-ccswitch-lite
+```
+
+```bash
+# Option B: clone then add by path (local dev / editing source, pnpm link)
+git clone https://github.com/jk666T/dsh-ccswitch-lite.git
+dsh plugin --profile web add ./dsh-ccswitch-lite
 dsh plugin --profile desktop add ./dsh-ccswitch-lite
 ```
 
 **Restart the affected window** after install (desktop app or the 3080 web
-window). Peer deps: `@deepseek-ai/cordis` ≥ 4.0.0-rc.8, `@deepseek-ai/dsh-llm`
+window).
+
+> Note: Option A downloads a real copy into the profile's `node_modules`
+> (not a symlink); updating the plugin means re-`add` or changing the source.
+> Option B points directly at your local directory, so source edits take
+> effect immediately.
+
+Peer deps: `@deepseek-ai/cordis` ≥ 4.0.0-rc.8, `@deepseek-ai/dsh-llm`
 ≥ 0.1.0-rc.8 (normally bundled with DSH).
 
 > Note: the web window and the desktop window use **separate client rosters**.
