@@ -1,0 +1,15 @@
+node_modules/
+*.log
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# packaging
+*.tgz
+*.tar.gz
+dist/
+coverage/
