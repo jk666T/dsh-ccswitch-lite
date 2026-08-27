@@ -67,7 +67,7 @@ macOS / Windows / Linux 通用。
 
 ```bash
 # 方式 A:clone 后按路径安装(推荐)
-git clone https://github.com/T-T/dsh-ccswitch-lite.git
+git clone https://github.com/jk666T/dsh-ccswitch-lite.git
 dsh plugin --profile web add ./dsh-ccswitch-lite
 
 # 桌面窗体也要用搜索选择器?一并装进 desktop profile:
@@ -115,7 +115,7 @@ dsh plugin --profile <web|desktop> remove dsh-ccswitch-lite
 
 ## 许可证
 
-[MIT](./LICENSE) © 2026 T-T
+[MIT](./LICENSE) © 2026 jk666T
 
 ## 免责声明
 
@@ -190,7 +190,7 @@ Providers are named with a `ccs-` prefix:
 
 ```bash
 # Option A: clone then add by path (recommended)
-git clone https://github.com/T-T/dsh-ccswitch-lite.git
+git clone https://github.com/jk666T/dsh-ccswitch-lite.git
 dsh plugin --profile web add ./dsh-ccswitch-lite
 
 # Also want the searchable picker in the desktop window?
@@ -243,7 +243,7 @@ them manually on the DSH Models page.
 
 ## License
 
-[MIT](./LICENSE) © 2026 T-T
+[MIT](./LICENSE) © 2026 jk666T
 
 ## Disclaimer
 

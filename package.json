@@ -40,13 +40,13 @@
     "deepseek-harness"
   ],
   "license": "MIT",
-  "author": "T-T",
+  "author": "jk666T",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/T-T/dsh-ccswitch-lite.git"
+    "url": "git+https://github.com/jk666T/dsh-ccswitch-lite.git"
   },
   "bugs": {
-    "url": "https://github.com/T-T/dsh-ccswitch-lite/issues"
+    "url": "https://github.com/jk666T/dsh-ccswitch-lite/issues"
   },
-  "homepage": "https://github.com/T-T/dsh-ccswitch-lite#readme"
+  "homepage": "https://github.com/jk666T/dsh-ccswitch-lite#readme"
 }
