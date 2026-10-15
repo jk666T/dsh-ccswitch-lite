@@ -1,6 +1,6 @@
 {
   "name": "dsh-ccswitch-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Auto-import CC Switch providers (baseURL / protocol / models / API key) into DeepSeek Harness's llm-pi-ai provider system, plus a searchable by-name model picker.",
   "type": "module",
   "main": "./index.js",
@@ -28,7 +28,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.0-rc.8",
-    "@deepseek-ai/dsh-llm": "^0.1.0-rc.8"
+    "@deepseek-ai/dsh-llm": "^0.2.0-rc.2"
   },
   "keywords": [
     "dsh",

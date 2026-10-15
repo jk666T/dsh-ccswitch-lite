@@ -11,6 +11,14 @@
  * re-registers adapters, and updates the configurable-provider directory —
  * no wire protocol is implemented here.
  *
+ * Two runtime generations are supported side by side: the rc.1 desktop
+ * runtime exposes the settings-file API (`settings.get`/`register`,
+ * persisted into `$DSH_HOME/settings.yaml`), while rc.2 replaced it with
+ * SettingsForms (`settings.describe()`, persisted into the profile's
+ * `cordis.patch.yml`). The plugin probes for `settings.get` at apply time
+ * and picks the matching wait/read helpers — the write shape,
+ * `settings.mutate(NS, ops)`, is the same in both.
+ *
  * A watcher on the database directory re-syncs on change (debounced), so
  * switching providers inside CC Switch reaches the next DSH request without a
  * restart.
@@ -254,6 +262,56 @@ function buildOps(owned, profiles) {
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * rc.1 (settings-file): wait until the `llm-pi-ai` namespace registers.
+ * `settings.get(NS)` returns undefined until the official adapter installs
+ * its settings section, and the plugin must not write before it exists.
+ */
+async function waitForNamespaceLegacy(settings, logger, tag) {
+	const deadline = Date.now() + NS_AVAILABILITY_TIMEOUT_MS;
+	while (settings.get(NS) === undefined) {
+		if (Date.now() > deadline) {
+			logger.warn(`${tag} llm-pi-ai settings never became available; skipping provider write`);
+			throw new Error("llm-pi-ai settings namespace unavailable");
+		}
+		await delay(250);
+	}
+}
+
+/**
+ * rc.2 (SettingsForms): wait until `llm-pi-ai` shows up as a form
+ * descriptor. The adapter's profile entry must be active for `describe()`
+ * to include it, and its providers node is volatile, so the descriptor's
+ * `value.providers` is the live provider record.
+ */
+async function waitForNamespaceForms(settings, logger, tag) {
+	const deadline = Date.now() + NS_AVAILABILITY_TIMEOUT_MS;
+	while (describeNamespaceForms(settings) === undefined) {
+		if (Date.now() > deadline) {
+			logger.warn(`${tag} llm-pi-ai settings form never became available; skipping provider write`);
+			throw new Error("llm-pi-ai settings form unavailable");
+		}
+		await delay(250);
+	}
+}
+
+/** rc.2: the live `llm-pi-ai` form descriptor, or undefined. */
+function describeNamespaceForms(settings) {
+	try {
+		return typeof settings.describe === "function"
+			? settings.describe().find((descriptor) => descriptor.ns === NS)
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/** rc.2: the live providers record from the `llm-pi-ai` form. */
+function readProvidersForms(settings) {
+	const value = describeNamespaceForms(settings)?.value;
+	return value && typeof value === "object" ? value.providers : undefined;
+}
+
 function apply(ctx) {
 	const settings = ctx.settings;
 	const logger = ctx.logger;
@@ -326,19 +384,16 @@ function apply(ctx) {
 	}
 
 	async function writeOps(ops, newSlugs) {
-		const deadline = Date.now() + NS_AVAILABILITY_TIMEOUT_MS;
-		while (settings.get(NS) === undefined) {
-			if (Date.now() > deadline) {
-				logger.warn(`${tag} llm-pi-ai settings never became available; skipping provider write`);
-				return;
-			}
-			await delay(250);
-		}
+		// rc.1 settings-file exposes get/register; rc.2 SettingsForms does not.
+		// The write shape (mutate(NS, ops)) is identical in both.
+		const legacyTrack = typeof settings.get === "function";
+		if (legacyTrack) await waitForNamespaceLegacy(settings, logger, tag);
+		else await waitForNamespaceForms(settings, logger, tag);
 		// Stale `ccs-*` providers left behind by an earlier session are not in
 		// `newSlugs`; drop their settings entries and store their credentials out
 		// too, so a CC Switch provider that was removed while DSH was closed
 		// leaves nothing behind.
-		const currentProviders = settings.get(NS)?.providers;
+		const currentProviders = (legacyTrack ? settings.get(NS)?.providers : readProvidersForms(settings)) ?? {};
 		if (currentProviders && typeof currentProviders === "object") {
 			const credentials = ctx.get("credentials");
 			for (const slug of Object.keys(currentProviders)) {

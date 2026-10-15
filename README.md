@@ -85,8 +85,14 @@ dsh plugin --profile desktop add ./dsh-ccswitch-lite
 > 注:方式 A 会在 profile 的 `node_modules` 里下载一份真正的包(非符号链接),
 > 更新插件需重新 `add` 或升级来源;方式 B 直接指向本地目录,改源码即时生效。
 
-依赖 peer:`@deepseek-ai/cordis` ≥ 4.0.0-rc.8、`@deepseek-ai/dsh-llm` ≥ 0.1.0-rc.8
-(通常随 DSH 自带,无需手动装)。
+依赖 peer:`@deepseek-ai/cordis` ≥ 4.0.0-rc.8、`@deepseek-ai/dsh-llm` ≥
+0.2.0-rc.2(通常随 DSH 自带,无需手动装)。
+
+> **版本兼容(0.2.0 起)**:插件按能力探测双轨运行,同时支持两代 DSH
+> 运行时——rc.1(桌面 app 内嵌,settings 写 `$DSH_HOME/settings.yaml`)与
+> rc.2(npm CLI 0.2.0-rc.2 起,settings 经 SettingsForms 写 profile 的
+> `cordis.patch.yml`)。旧版 0.1.0 在 DSH 0.2.0-rc.2 及以上会被
+> peerDependencies 检查跳过,请升级到 0.2.0。
 
 > 注:web 窗体与桌面窗体是**两套独立的 client roster**。只装 web profile 时
 > 桌面窗体看不到搜索选择器;两个窗体都要用,就两个 profile 都 add。
@@ -222,7 +228,15 @@ window).
 > effect immediately.
 
 Peer deps: `@deepseek-ai/cordis` ≥ 4.0.0-rc.8, `@deepseek-ai/dsh-llm`
-≥ 0.1.0-rc.8 (normally bundled with DSH).
+≥ 0.2.0-rc.2 (normally bundled with DSH).
+
+> **Version compatibility (0.2.0+)**: the plugin probes capabilities and runs
+> dual-track, supporting both DSH runtime generations side by side — rc.1
+> (embedded in the desktop app, settings persisted into
+> `$DSH_HOME/settings.yaml`) and rc.2 (npm CLI 0.2.0-rc.2+, settings persisted
+> via SettingsForms into the profile's `cordis.patch.yml`). Version 0.1.0 is
+> skipped by the peerDependencies check on DSH 0.2.0-rc.2 and above; upgrade
+> to 0.2.0.
 
 > Note: the web window and the desktop window use **separate client rosters**.
 > Installing into the web profile alone does not affect the desktop window; add
